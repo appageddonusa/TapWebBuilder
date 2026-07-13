@@ -1,35 +1,21 @@
 # TapWeb Builder Roadmap
 
-## 0.3 — Git and workspace hardening
+## Developer Preview 0.4.0 — Real Git
+- [x] Stage and unstage files
+- [x] Commit staged changes
+- [x] Commit history
+- [x] Create and switch branches
+- [x] Pull, push, and ahead/behind state
 
-- Stage and unstage individual files
-- Create and switch branches
-- Confirm destructive Git operations
-- Unsaved-file close protection
-- Smaller recent-projects dashboard
-- Persistent workspace layout
+## Developer Preview 0.5.0 — Atlas
+- [ ] Provider connection architecture
+- [ ] Project-aware chat
+- [ ] Proposed edit plans
+- [ ] Diff approval before applying changes
+- [ ] Automatic restore points and build verification
 
-## 0.4 — Atlas foundation
-
-- Provider-neutral AI service interface
-- Project indexing and context selection
-- Proposed change plans
-- Read-only project analysis
-- File-by-file diff approval
-- Automatic restore point before approved changes
-
-## 0.5 — AI development workflow
-
-- Apply approved changes
-- Run type checks and builds
-- Explain errors in plain language
-- Refresh preview after successful changes
-- Generate commit messages
-
-## Later
-
-- Multi-project workspaces
-- Visual preview inspector
-- GitHub authentication and pull requests
-- Templates and prompt-to-app creation
-- Cloud build, hosting, and deployment
+## Developer Preview 0.6.0 — Visual Inspector
+- [ ] Select elements inside Preview
+- [ ] Locate source component
+- [ ] Open matching file and line
+- [ ] Request an Atlas modification for the selected element

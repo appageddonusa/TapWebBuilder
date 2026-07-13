@@ -91,10 +91,40 @@ function gitExec(args: string[]): Promise<string> {
 
 async function gitStatus() {
   const branch = await gitExec(['branch','--show-current']).catch(()=> '');
-  const raw = await gitExec(['status','--short']);
-  const files = raw ? raw.split(/\r?\n/).map(line=>({ status:line.slice(0,2).trim()||'?', path:line.slice(3).trim() })) : [];
-  return { branch: branch || 'detached', files };
+  const raw = await gitExec(['status','--porcelain=v1']);
+  const files = raw ? raw.split(/\r?\n/).filter(Boolean).map(line => {
+    const indexStatus = line[0] ?? ' ';
+    const worktreeStatus = line[1] ?? ' ';
+    const rawPath = line.slice(3).trim();
+    const filePath = rawPath.includes(' -> ') ? rawPath.split(' -> ').pop()! : rawPath;
+    return {
+      status: `${indexStatus}${worktreeStatus}`,
+      indexStatus,
+      worktreeStatus,
+      path: filePath,
+      staged: indexStatus !== ' ' && indexStatus !== '?',
+      untracked: indexStatus === '?' && worktreeStatus === '?',
+    };
+  }) : [];
+  const aheadBehind = await gitExec(['rev-list','--left-right','--count','HEAD...@{upstream}']).catch(()=> '0\t0');
+  const [behind='0', ahead='0'] = aheadBehind.split(/\s+/);
+  return { branch: branch || 'detached', files, ahead: Number(ahead)||0, behind: Number(behind)||0 };
 }
+
+async function gitBranches() {
+  const current = await gitExec(['branch','--show-current']).catch(()=> '');
+  const raw = await gitExec(['for-each-ref','--format=%(refname:short)','refs/heads']);
+  return { current: current || 'detached', branches: raw ? raw.split(/\r?\n/).filter(Boolean) : [] };
+}
+
+async function gitHistory() {
+  const raw = await gitExec(['log','-n','30','--date=iso-strict','--pretty=format:%H%x1f%h%x1f%an%x1f%ad%x1f%s']);
+  return raw ? raw.split(/\r?\n/).map(line => {
+    const [hash, shortHash, author, date, subject] = line.split('\x1f');
+    return { hash, shortHash, author, date, subject };
+  }) : [];
+}
+
 
 async function stopProjectProcess() {
   if (!projectProcess?.pid) return;
@@ -139,7 +169,7 @@ ipcMain.handle('project:select', async () => {
   try { return await readProject(selectedProject); } catch { selectedProject = null; throw new Error('This folder does not contain a readable package.json file.'); }
 });
 ipcMain.handle('project:open-path', async (_event, projectPath: string) => { selectedProject = projectPath; return readProject(projectPath); });
-ipcMain.handle('builder:ping', async () => ({ ok:true, version:'Alpha 2.0' }));
+ipcMain.handle('builder:ping', async () => ({ ok:true, version:'Developer Preview 0.4.0' }));
 ipcMain.handle('project:run', async (_event, projectPath: string, script: string) => {
   selectedProject = projectPath;
   if (!selectedProject) return { ok:false, message:'Choose a project first.' };
@@ -170,10 +200,16 @@ ipcMain.handle('project:install', async (_event, projectPath: string) => {
 ipcMain.handle('project:stop', async () => { await stopProjectProcess(); return { ok:true }; });
 
 ipcMain.handle('git:status', async (_event, projectPath:string) => { selectedProject=projectPath; return gitStatus(); });
-ipcMain.handle('git:diff', async (_event, projectPath:string, filePath:string) => { selectedProject=projectPath; return gitExec(['diff','--',filePath]); });
-ipcMain.handle('git:commit', async (_event, projectPath:string, message:string) => { selectedProject=projectPath; if(!message.trim()) throw new Error('Commit message required.'); await gitExec(['add','-A']); const out=await gitExec(['commit','-m',message.trim()]); return {ok:true,output:out}; });
+ipcMain.handle('git:branches', async (_event, projectPath:string) => { selectedProject=projectPath; return gitBranches(); });
+ipcMain.handle('git:history', async (_event, projectPath:string) => { selectedProject=projectPath; return gitHistory(); });
+ipcMain.handle('git:diff', async (_event, projectPath:string, filePath:string, staged=false) => { selectedProject=projectPath; return gitExec(staged ? ['diff','--cached','--',filePath] : ['diff','--',filePath]); });
+ipcMain.handle('git:stage', async (_event, projectPath:string, filePaths:string[]) => { selectedProject=projectPath; if(!filePaths.length) return {ok:true}; await gitExec(['add','--',...filePaths]); return {ok:true}; });
+ipcMain.handle('git:unstage', async (_event, projectPath:string, filePaths:string[]) => { selectedProject=projectPath; if(!filePaths.length) return {ok:true}; await gitExec(['restore','--staged','--',...filePaths]).catch(()=>gitExec(['reset','HEAD','--',...filePaths])); return {ok:true}; });
+ipcMain.handle('git:commit', async (_event, projectPath:string, message:string) => { selectedProject=projectPath; if(!message.trim()) throw new Error('Commit message required.'); const out=await gitExec(['commit','-m',message.trim()]); return {ok:true,output:out}; });
 ipcMain.handle('git:pull', async (_event, projectPath:string) => { selectedProject=projectPath; return {ok:true,output:await gitExec(['pull','--ff-only'])}; });
 ipcMain.handle('git:push', async (_event, projectPath:string) => { selectedProject=projectPath; return {ok:true,output:await gitExec(['push'])}; });
+ipcMain.handle('git:switch-branch', async (_event, projectPath:string, branch:string) => { selectedProject=projectPath; if(!/^[A-Za-z0-9._\/-]+$/.test(branch)) throw new Error('Invalid branch name.'); return {ok:true,output:await gitExec(['switch',branch])}; });
+ipcMain.handle('git:create-branch', async (_event, projectPath:string, branch:string) => { selectedProject=projectPath; if(!/^[A-Za-z0-9._\/-]+$/.test(branch)) throw new Error('Invalid branch name.'); return {ok:true,output:await gitExec(['switch','-c',branch])}; });
 ipcMain.handle('git:restore-point', async (_event, projectPath:string) => { selectedProject=projectPath; await gitExec(['add','-A']); const msg=`TapWeb Builder restore point ${new Date().toISOString()}`; const out=await gitExec(['commit','-m',msg]).catch(e=>String(e.message).includes('nothing to commit')?'Nothing to commit.':Promise.reject(e)); return {ok:true,output:out}; });
 
 ipcMain.handle('file:read' , async (_event, filePath: string) => {
