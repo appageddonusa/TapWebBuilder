@@ -4,7 +4,7 @@ TapWeb Builder is a local-first desktop development workspace for opening, runni
 
 ## Current release
 
-**Developer Preview 0.2.1**
+**Developer Preview 0.3.0**
 
 ### Working features
 
@@ -63,3 +63,8 @@ Do not add a README, `.gitignore`, or license while creating the empty GitHub re
 ## Project status
 
 TapWeb Builder is an early developer preview. The next milestone adds stronger Git controls, workspace layout improvements, and the foundation for Atlas AI-assisted changes.
+
+
+## Developer Preview 0.3.0
+
+This release introduces the compact Workspace dashboard, pinned projects, and a cleaner project-launch experience.

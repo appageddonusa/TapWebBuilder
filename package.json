@@ -1,32 +1,32 @@
 {
-  "name": "tapweb-builder",
-  "version": "0.2.1",
-  "private": true,
-  "description": "TapWeb Builder desktop development workspace with project running, live preview, Monaco editing, and Git safety tools.",
-  "main": "dist/main/main.js",
-  "scripts": {
-    "dev": "concurrently -k \"vite\" \"tsc -p tsconfig.main.json --watch\" \"wait-on tcp:5173 file:dist/main/main.js && electron .\"",
-    "build": "npm run build:renderer && npm run build:main",
-    "build:renderer": "vite build",
-    "build:main": "tsc -p tsconfig.main.json",
-    "typecheck": "tsc --noEmit && tsc -p tsconfig.main.json --noEmit",
-    "start": "electron ."
-  },
-  "dependencies": {
-    "@monaco-editor/react": "^4.7.0",
-    "@vitejs/plugin-react": "latest",
-    "electron": "latest",
-    "monaco-editor": "^0.55.1",
-    "react": "latest",
-    "react-dom": "latest",
-    "vite": "latest"
-  },
-  "devDependencies": {
-    "@types/node": "latest",
-    "@types/react": "latest",
-    "@types/react-dom": "latest",
-    "concurrently": "latest",
-    "typescript": "latest",
-    "wait-on": "latest"
-  }
+    "name":  "tapweb-builder",
+    "version":  "0.3.0",
+    "private":  true,
+    "description":  "TapWeb Builder desktop development workspace with project running, live preview, Monaco editing, and Git safety tools.",
+    "main":  "dist/main/main.js",
+    "scripts":  {
+                    "dev":  "npm run build:main \u0026\u0026 concurrently -k \"vite --strictPort\" \"wait-on tcp:5173 file:dist/main/main.js \u0026\u0026 electron .\"",
+                    "build":  "npm run build:renderer \u0026\u0026 npm run build:main",
+                    "build:renderer":  "vite build",
+                    "build:main":  "tsc -p tsconfig.main.json",
+                    "typecheck":  "tsc --noEmit \u0026\u0026 tsc -p tsconfig.main.json --noEmit",
+                    "start":  "electron ."
+                },
+    "dependencies":  {
+                         "@monaco-editor/react":  "^4.7.0",
+                         "@vitejs/plugin-react":  "latest",
+                         "electron":  "latest",
+                         "monaco-editor":  "^0.55.1",
+                         "react":  "latest",
+                         "react-dom":  "latest",
+                         "vite":  "latest"
+                     },
+    "devDependencies":  {
+                            "@types/node":  "latest",
+                            "@types/react":  "latest",
+                            "@types/react-dom":  "latest",
+                            "concurrently":  "latest",
+                            "typescript":  "^5.9.3",
+                            "wait-on":  "latest"
+                        }
 }

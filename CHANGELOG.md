@@ -1,4 +1,13 @@
 # Changelog
+## 0.3.0 — Workspace Edition
+
+- Replaced the oversized Recent Projects area with a compact workspace dashboard.
+- Added pinning for favorite projects.
+- Added Quick Start and bridge/service status cards.
+- Increased recent-project capacity to eight entries.
+- Preserved project runner, live preview, Monaco editor, terminal, and Git safety tools.
+- Updated product labeling from Alpha to Developer Preview.
+
 
 ## 0.2.1 — Developer Preview
 
