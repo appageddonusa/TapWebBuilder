@@ -169,7 +169,7 @@ ipcMain.handle('project:select', async () => {
   try { return await readProject(selectedProject); } catch { selectedProject = null; throw new Error('This folder does not contain a readable package.json file.'); }
 });
 ipcMain.handle('project:open-path', async (_event, projectPath: string) => { selectedProject = projectPath; return readProject(projectPath); });
-ipcMain.handle('builder:ping', async () => ({ ok:true, version:'Developer Preview 0.4.0' }));
+ipcMain.handle('builder:ping', async () => ({ ok:true, version:'Developer Preview 0.4.5' }));
 ipcMain.handle('project:run', async (_event, projectPath: string, script: string) => {
   selectedProject = projectPath;
   if (!selectedProject) return { ok:false, message:'Choose a project first.' };
@@ -228,3 +228,4 @@ ipcMain.handle('file:write', async (_event, filePath: string, content: string) =
 app.whenReady().then(createWindow).catch(error => console.error('Unable to create Builder window:', error));
 app.on('window-all-closed', () => { if (process.platform !== 'darwin') app.quit(); });
 app.on('activate', () => { if (BrowserWindow.getAllWindows().length === 0) void createWindow(); });
+
